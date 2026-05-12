@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5; color: #333;
+            min-height: 100vh; display: flex; justify-content: center;
+            padding: 2rem 1rem;
+        }
+        .container { width: 100%; max-width: 500px; }
+        h1 { text-align: center; margin-bottom: 1.5rem; color: #1a1a2e; font-size: 1.8rem; }
+        .input-group {
+            display: flex; gap: 0.5rem; margin-bottom: 1.5rem;
+        }
+        input[type="text"] {
+            flex: 1; padding: 0.75rem 1rem; border: 2px solid #e0e0e0;
+            border-radius: 8px; font-size: 1rem; outline: none;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus { border-color: #667eea; }
+        button.add-btn {
+            padding: 0.75rem 1.5rem; background: #667eea; color: white;
+            border: none; border-radius: 8px; font-size: 1rem; cursor: pointer;
+            transition: background 0.2s;
+        }
+        button.add-btn:hover { background: #5a6fd6; }
+        .counter {
+            text-align: center; margin-bottom: 1rem; color: #666; font-size: 0.9rem;
+        }
+        .todo-list { list-style: none; }
+        .todo-item {
+            display: flex; align-items: center; gap: 0.75rem;
+            background: white; padding: 1rem; margin-bottom: 0.5rem;
+            border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: opacity 0.2s;
+        }
+        .todo-item.completed { opacity: 0.6; }
+        .todo-item.completed .todo-text { text-decoration: line-through; color: #999; }
+        .todo-text { flex: 1; font-size: 1rem; }
+        .todo-checkbox {
+            width: 20px; height: 20px; cursor: pointer; accent-color: #667eea;
+        }
+        .delete-btn {
+            background: none; border: none; color: #e74c3c; font-size: 1.2rem;
+            cursor: pointer; padding: 0.25rem; opacity: 0.5; transition: opacity 0.2s;
+        }
+        .delete-btn:hover { opacity: 1; }
+        @media (max-width: 375px) {
+            body { padding: 1rem 0.5rem; }
+            .input-group { flex-direction: column; }
+            button.add-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Todo App</h1>
+        <div class="input-group">
+            <input type="text" id="todoInput" placeholder="Add a new todo..." />
+            <button class="add-btn" id="addBtn">Add</button>
+        </div>
+        <p class="counter" id="counter">0 items remaining</p>
+        <ul class="todo-list" id="todoList"></ul>
+    </div>
+    <script>
+        const todoInput = document.getElementById('todoInput');
+        const addBtn = document.getElementById('addBtn');
+        const todoList = document.getElementById('todoList');
+        const counter = document.getElementById('counter');
+
+        let todos = JSON.parse(localStorage.getItem('todos')) || [];
+
+        function saveTodos() {
+            localStorage.setItem('todos', JSON.stringify(todos));
+        }
+
+        function renderTodos() {
+            todoList.innerHTML = '';
+            todos.forEach((todo, index) => {
+                const li = document.createElement('li');
+                li.className = 'todo-item' + (todo.completed ? ' completed' : '');
+                li.innerHTML = `
+                    <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''} data-index="${index}" />
+                    <span class="todo-text">${todo.text}</span>
+                    <button class="delete-btn" data-index="${index}">&times;</button>
+                `;
+                todoList.appendChild(li);
+            });
+            const remaining = todos.filter(t => !t.completed).length;
+            counter.textContent = remaining + ' item' + (remaining !== 1 ? 's' : '') + ' remaining';
+        }
+
+        function addTodo() {
+            const text = todoInput.value.trim();
+            if (!text) return;
+            todos.push({ text, completed: false });
+            saveTodos();
+            renderTodos();
+            todoInput.value = '';
+            todoInput.focus();
+        }
+
+        addBtn.addEventListener('click', addTodo);
+        todoInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTodo();
+        });
+
+        todoList.addEventListener('click', (e) => {
+            const index = e.target.dataset.index;
+            if (index === undefined) return;
+            if (e.target.classList.contains('todo-checkbox')) {
+                todos[index].completed = !todos[index].completed;
+            } else if (e.target.classList.contains('delete-btn')) {
+                todos.splice(index, 1);
+            }
+            saveTodos();
+            renderTodos();
+        });
+
+        renderTodos();
+    </script>
+</body>
+</html>
